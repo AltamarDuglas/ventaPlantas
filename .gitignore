@@ -1,0 +1,7 @@
+node_modules/
+.next/
+.vercel/
+.env*
+!.env.example
+.claude/settings.local.json
+.mcp.json
