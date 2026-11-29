@@ -8,9 +8,9 @@ Ejecuta `npm install` y luego `npm run dev`. Abre http://localhost:3000. Ejecuta
 
 ## Pedidos y despliegue
 
-Importa el repositorio en Vercel como proyecto de Next.js. Configura `WHATSAPP_NUMBER` con el número colombiano del negocio en formato internacional, comenzando por `57` y seguido de los diez dígitos, sin espacios ni signo de suma. Para probarlo localmente, define la variable en `.env.local`. En Vercel, vuelve a desplegar después de cambiarla.
+Importa el repositorio en Vercel como proyecto de Next.js. La landing usa el número de WhatsApp del negocio. Para cambiarlo, configura `WHATSAPP_NUMBER` empezando por `57` y seguido de los diez dígitos, sin espacios ni signo de suma. En local, define la variable en `.env.local`. En Vercel, vuelve a desplegar después de cambiarla.
 
-Mientras la variable está vacía, la página muestra un aviso en la sección de pedidos. La foto principal es ilustrativa. Puedes sustituirla por una foto del producto en `public/romero.webp`.
+La foto principal es ilustrativa. Puedes sustituirla por una foto del producto en `public/romero.webp`.
 
 Para sumar otra landing, crea `app/nombre/page.js`. Se abrirá en `/nombre` y compartirá el diseño base de `app/layout.js`.
 

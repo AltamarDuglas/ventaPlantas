@@ -9,10 +9,10 @@ const cuidados = [
 
 export default function Home() {
   const pixel = process.env.NEXT_PUBLIC_META_PIXEL_ID;
-  const number = process.env.WHATSAPP_NUMBER?.trim();
-  const whatsapp = /^57\d{10}$/.test(number ?? '')
-    ? `https://wa.me/${number}?text=${encodeURIComponent('Hola, me interesa una planta de romero en Montería. ¿Me cuentan el precio y la disponibilidad?')}`
-    : null;
+  const configuredNumber = process.env.WHATSAPP_NUMBER?.trim();
+  const number = /^57\d{10}$/.test(configuredNumber ?? '') ? configuredNumber : '573235189860';
+  const message = 'Hola, quiero pedir romero en maceta con domicilio en Montería. ¿Hay disponibilidad?';
+  const whatsapp = `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 
   return (
     <>
@@ -32,8 +32,9 @@ export default function Home() {
             <p className="eyebrow">Montería · Córdoba</p>
             <h1 id="titulo">Romero fresco,<br /><em>siempre a mano.</em></h1>
             <p className="intro">Lleva a casa una planta de romero. Dale un rincón soleado en tu patio o balcón y corta una ramita fresca cada vez que cocines.</p>
+            <p className="hero-price"><strong>$15.000 COP</strong> por maceta</p>
             <div className="actions">
-              <a className="button" href={whatsapp ?? '#pedidos'}>Quiero mi romero <span aria-hidden="true">↗</span></a>
+              <a className="button" href={whatsapp}>Pedir por WhatsApp <span aria-hidden="true">↗</span></a>
               <a className="text-link" href="#cuidados">Cómo cuidarlo <span aria-hidden="true">↓</span></a>
             </div>
           </div>
@@ -63,10 +64,15 @@ export default function Home() {
         <section className="wrap order" id="pedidos" aria-labelledby="order-title">
           <div>
             <p className="eyebrow">Pedidos en Montería</p>
-            <h2 id="order-title">Tu próxima planta</h2>
-            <p>{whatsapp ? 'Escríbenos para consultar el precio, la disponibilidad y cómo recibir tu romero.' : 'Próximamente podrás consultar disponibilidad y pedir tu planta por WhatsApp.'}</p>
+            <h2 id="order-title">Romero en maceta</h2>
+            <dl className="order-details">
+              <div><dt>Precio por maceta</dt><dd>$15.000 COP</dd></div>
+              <div><dt>Domicilio en Montería</dt><dd>$3.000 COP</dd></div>
+              <div className="order-total"><dt>Total por una maceta con domicilio</dt><dd>$18.000 COP</dd></div>
+            </dl>
+            <p>Pago por transferencia o en efectivo contra entrega.</p>
           </div>
-          {whatsapp && <a className="button button-light" href={whatsapp}>Escribir por WhatsApp <span aria-hidden="true">↗</span></a>}
+          <a className="button button-light" href={whatsapp}>Pedir por WhatsApp <span aria-hidden="true">↗</span></a>
         </section>
       </main>
 
