@@ -1,0 +1,13 @@
+.order-entry { width: min(100%, 420px); display: grid; gap: 10px; padding: clamp(14px, 3vw, 22px); color: var(--ink); background: #f8f5ed; border-radius: 7px; }
+.order-entry h3 { font: 400 1.65rem/1.15 var(--serif); }
+.order-entry label { display: grid; gap: 4px; font-weight: 650; }
+.order-entry input { width: 100%; padding: 8px; border: 1px solid #aab29d; border-radius: 4px; font: inherit; }
+.order-entry .button { border: 0; cursor: pointer; width: fit-content; }
+.order-entry .button:disabled { cursor: wait; opacity: .7; }
+.order-entry-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.order-code { display: grid; }
+.order-code code { overflow-wrap: anywhere; }
+.order-text-button { border: 0; padding: 0; background: none; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; font: inherit; cursor: pointer; }
+.payment-page { padding-block: 36px; }
+.payment-form { width: min(100%, 580px); margin-block: 14px; border: 1px solid #d8decf; }
+.payment-form h2 { font-size: 2rem; }

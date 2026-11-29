@@ -1,29 +1,36 @@
 'use server';
 
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { createHash } from 'node:crypto';
+import { authenticatedSeller } from '../lib/seller-auth';
+import { database } from '../lib/store';
+import { orderTokenPattern } from '../lib/product';
 
 const sha256 = (value) => createHash('sha256').update(value).digest('hex');
-const fields = 'id,event_name,phone_hash,amount_cop,occurred_at,meta_sent_at';
+const fields = 'id,event_name,phone_hash,amount_cop,occurred_at,meta_sent_at,order_id';
 
 function message(text) {
   return { text };
 }
 
-async function database(query, options = {}) {
-  const key = process.env.SUPABASE_SECRET_KEY;
-  const response = await fetch(`${process.env.SUPABASE_URL.replace(/\/$/, '')}/rest/v1/romero_conversions?${new URLSearchParams(query)}`, {
-    method: options.method ?? 'GET',
-    headers: {
-      apikey: key,
-      'Content-Type': 'application/json',
-      ...(options.prefer ? { Prefer: options.prefer } : {}),
-    },
-    body: options.body ? JSON.stringify(options.body) : undefined,
-    cache: 'no-store',
-    signal: AbortSignal.timeout(8000),
-  });
-  if (!response.ok) throw new Error(`Supabase HTTP ${response.status}`);
-  return response.json();
+const conversions = (query, options) => database('romero_conversions', query, options);
+
+async function findOrder(token) {
+  if (!orderTokenPattern.test(token)) return null;
+  const [order] = await database('romero_orders', { id: `eq.${token}`, select: 'id,customer_name,phone,quantity,amount_cop,created_at' });
+  return order;
+}
+
+export async function lookupOrder(_state, form) {
+  if (!await authenticatedSeller()) return message('Inicia sesión para buscar un pedido.');
+  try {
+    const order = await findOrder(String(form.get('token') ?? '').trim());
+    if (!order) return message('No encontramos ese código de pedido.');
+    const [purchase] = await conversions({ order_id: `eq.${order.id}`, event_name: 'eq.Purchase', select: 'id' });
+    return { order, paid: Boolean(purchase) };
+  } catch (error) {
+    console.error('Error al buscar pedido', error.message);
+    return message('No pudimos consultar el pedido. Intenta de nuevo.');
+  }
 }
 
 async function sendToMeta(row) {
@@ -41,7 +48,7 @@ async function sendToMeta(row) {
   }
 
   const lease = new Date(now + 60000).toISOString();
-  const [claimed] = await database({
+  const [claimed] = await conversions({
     id: `eq.${row.id}`,
     meta_sent_at: 'is.null',
     or: `(meta_claim_until.is.null,meta_claim_until.lt.${new Date(now).toISOString()})`,
@@ -73,7 +80,7 @@ async function sendToMeta(row) {
     if (!response.ok || (await response.json()).events_received !== 1) {
       throw new Error(`Meta HTTP ${response.status}`);
     }
-    const [updated] = await database(claim, {
+    const [updated] = await conversions(claim, {
       method: 'PATCH',
       prefer: 'return=representation',
       body: { meta_sent_at: new Date().toISOString(), meta_claim_until: null },
@@ -87,53 +94,55 @@ async function sendToMeta(row) {
 }
 
 export async function registerConversion(_state, form) {
-  const password = form.get('password');
-  const expected = process.env.CONVERSIONS_ADMIN_KEY;
-  if (!expected || expected.length < 32 || typeof password !== 'string' || password.length > 200 ||
-    !timingSafeEqual(Buffer.from(sha256(password), 'hex'), Buffer.from(sha256(expected), 'hex'))) {
-    return message('Clave de vendedor incorrecta o sin configurar.');
-  }
-  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SECRET_KEY) {
-    return message('La conexión de la aplicación con Supabase está pendiente de configuración.');
-  }
+  const seller = await authenticatedSeller();
+  if (!seller) return message('Inicia sesión para registrar una confirmación.');
 
   const eventName = form.get('event');
-  const hasPermission = form.get('permission') === 'on';
-  const phone = String(form.get('phone') ?? '').trim().replace(/[+\s()-]/g, '').replace(/^57(?=3\d{9}$)/, '');
-  if (hasPermission && !/^3\d{9}$/.test(phone)) return message('Indica un celular colombiano válido para el envío a Meta.');
-  const phoneHash = hasPermission ? sha256(`57${phone}`) : null;
+  if (eventName !== 'Lead' && eventName !== 'Purchase') return message('Tipo de registro inválido.');
 
+  let order;
+  try {
+    order = await findOrder(String(form.get('order_id') ?? '').trim());
+  } catch (error) {
+    console.error('Error al consultar pedido', error.message);
+    return message('No pudimos consultar el pedido. Intenta de nuevo.');
+  }
+  if (!order) return message('Busca un código de pedido válido.');
+  const hasPermission = form.get('permission') === 'on';
+  const phoneHash = hasPermission ? sha256(`57${order.phone}`) : null;
   let reference;
-  let amount = null;
+  const amount = eventName === 'Purchase' ? order.amount_cop : null;
   if (eventName === 'Lead') {
     if (!phoneHash || form.get('qualified') !== 'on') {
       return message('Verifica el interés del contacto, la posibilidad de entrega y la autorización para medir la conversión.');
     }
     reference = phoneHash;
-  } else if (eventName === 'Purchase') {
-    reference = String(form.get('reference') ?? '').trim().toUpperCase();
-    const input = String(form.get('amount') ?? '').trim();
-    amount = Number(input);
-    if (form.get('paid') !== 'on' || !/^[A-Z0-9][A-Z0-9._-]{2,79}$/.test(reference) ||
-      !/^\d{1,9}$/.test(input) || amount < 1) {
-      return message('Verifica el pago e indica una referencia válida y el total en pesos, sin puntos ni comas.');
-    }
   } else {
-    return message('Tipo de registro inválido.');
+    if (form.get('paid') !== 'on') return message('Verifica que recibiste el pago completo.');
+    const method = form.get('method');
+    const receipt = String(form.get('reference') ?? '').trim().toUpperCase();
+    if (method === 'cash') reference = `EFECTIVO-${order.id}`;
+    else if (method === 'transfer' && /^[A-Z0-9][A-Z0-9._-]{2,79}$/.test(receipt)) reference = `TRANSFERENCIA-${receipt}`;
+    else return message('Selecciona una forma de pago válida e indica la referencia si fue por transferencia.');
   }
 
   let row;
   try {
-    [row] = await database({ on_conflict: 'event_name,reference', select: fields }, {
+    if (eventName === 'Purchase') {
+      [row] = await conversions({ order_id: `eq.${order.id}`, event_name: 'eq.Purchase', select: `${fields},reference` });
+      if (row && row.reference !== reference) return message('Este pedido ya tiene un pago confirmado con otra referencia.');
+    }
+    if (!row) [row] = await conversions({ on_conflict: 'event_name,reference', select: fields }, {
       method: 'POST',
       prefer: 'resolution=ignore-duplicates,return=representation',
-      body: { event_name: eventName, reference, amount_cop: amount, phone_hash: phoneHash },
+      body: { event_name: eventName, reference, amount_cop: amount, phone_hash: phoneHash, order_id: order.id, seller_id: seller.id },
     });
     if (!row) {
-      [row] = await database({ event_name: `eq.${eventName}`, reference: `eq.${reference}`, select: fields });
-      if (!row || row.amount_cop !== amount || row.phone_hash !== phoneHash) {
-        return message('La referencia ya está registrada con otros datos. Revisa el pedido original.');
-      }
+      [row] = await conversions({ event_name: `eq.${eventName}`, reference: `eq.${reference}`, select: fields });
+    }
+    if (!row || row.amount_cop !== amount || row.phone_hash !== phoneHash ||
+      (eventName === 'Purchase' && row.order_id !== order.id)) {
+      return message('La referencia ya está registrada con otros datos. Revisa el pedido original.');
     }
   } catch (error) {
     console.error('Error de registro de conversión', error.message);

@@ -1,33 +1,34 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useState } from 'react';
 import { registerConversion } from './actions';
 
-export default function ConversionForm({ event }) {
+export default function ConversionForm({ event, orderId, paid }) {
   const [state, submit, pending] = useActionState(registerConversion, null);
+  const [method, setMethod] = useState('');
   const lead = event === 'Lead';
 
   return (
     <form className="care-card conversion-form" action={submit}>
       <h2>{lead ? 'Calificar contacto' : 'Registrar compra'}</h2>
       <input type="hidden" name="event" value={event} />
-      <label>Clave de vendedor
-        <input name="password" type="password" required maxLength={200} autoComplete="current-password" />
-      </label>
+      <input type="hidden" name="order_id" value={orderId} />
+      {!lead && paid && <p>Este pedido ya tiene un pago registrado. Usa los mismos datos si quedó pendiente el envío a Meta.</p>}
       {!lead && <>
-        <label>Referencia del pago
+        <label>Forma de pago
+          <select name="method" value={method} onChange={event => setMethod(event.target.value)} required>
+            <option value="">Selecciona cómo pagó</option>
+            <option value="transfer">Transferencia</option>
+            <option value="cash">Efectivo contra entrega</option>
+          </select>
+        </label>
+        {method === 'transfer' && <label>Referencia de la transferencia
           <input name="reference" required minLength={3} maxLength={80} />
-        </label>
-        <label>Total pagado en COP
-          <input name="amount" required inputMode="numeric" pattern="[0-9]{1,9}" maxLength={9} />
-        </label>
+        </label>}
       </>}
-      <label>Celular del contacto{lead ? '' : ' (para medición en Meta)'}
-        <input name="phone" type="tel" required={lead} maxLength={24} />
-      </label>
       {lead
         ? <label className="check"><input type="checkbox" name="qualified" required /> Confirmé en el chat que quiere comprar y puede recibir el pedido en Montería.</label>
-        : <label className="check"><input type="checkbox" name="paid" required /> Verifiqué que recibimos el pago.</label>}
+        : <label className="check"><input type="checkbox" name="paid" required /> Verifiqué que recibimos el pago completo.</label>}
       <label className="check">
         <input type="checkbox" name="permission" required={lead} />
         El cliente autorizó usar su teléfono para medir esta conversión con Meta.

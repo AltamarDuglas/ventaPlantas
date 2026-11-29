@@ -1,18 +1,11 @@
 import MetaPixel from './meta-pixel';
-
-const cuidados = [
-  { icon: '☀', title: 'Mucho sol', text: 'Busca un lugar con unas seis horas de sol directo. Si la planta venía de sombra, aumenta su exposición poco a poco.' },
-  { icon: '◒', title: 'Riego a medida', text: 'Revisa la tierra con el dedo. Si la capa superior está seca, riega hasta que el agua salga por debajo de la maceta.' },
-  { icon: '≋', title: 'Buen drenaje', text: 'Usa una maceta con agujeros y un sustrato suelto. Vacía el plato después de regar y resguarda la planta de aguaceros prolongados.' },
-  { icon: '✂', title: 'Cosecha ligera', text: 'Corta las puntas verdes que necesites con tijeras limpias. Deja suficiente follaje para que la planta siga creciendo.' },
-];
+import RomeroGuide from './romero-guide/guide';
+import OrderForm from './pedidos/order-form';
+import { deliveryPrice, formatCop, orderTotal, plantPrice, sellerWhatsApp } from './lib/product';
+import './romero-guide/guide.css';
 
 export default function Home() {
   const pixel = process.env.NEXT_PUBLIC_META_PIXEL_ID;
-  const configuredNumber = process.env.WHATSAPP_NUMBER?.trim();
-  const number = /^57\d{10}$/.test(configuredNumber ?? '') ? configuredNumber : '573235189860';
-  const message = '¡Hola! Quiero pedir hoy 1 romero en maceta por $18.000 COP con domicilio incluido en Montería. ¿Me confirman a qué hora podrían entregármelo?';
-  const whatsapp = `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 
   return (
     <>
@@ -32,9 +25,9 @@ export default function Home() {
             <p className="eyebrow">Montería · Córdoba</p>
             <h1 id="titulo">Romero fresco,<br /><em>siempre a mano.</em></h1>
             <p className="intro">Lleva a casa una planta de romero. Dale un rincón soleado en tu patio o balcón y corta una ramita fresca cada vez que cocines.</p>
-            <p className="hero-price"><strong>$15.000 COP</strong> por maceta</p>
+            <p className="hero-price"><strong>{formatCop(plantPrice)}</strong> por maceta</p>
             <div className="actions">
-              <a className="button" href={whatsapp}>Pedir por WhatsApp <span aria-hidden="true">↗</span></a>
+              <a className="button" href="#pedidos">Hacer mi pedido</a>
               <a className="text-link" href="#cuidados">Cómo cuidarlo <span aria-hidden="true">↓</span></a>
             </div>
           </div>
@@ -46,18 +39,10 @@ export default function Home() {
 
         <section className="care" id="cuidados" aria-labelledby="care-title">
           <div className="wrap">
-            <p className="eyebrow">Guía de cuidados</p>
-            <h2 id="care-title">Así crece tu romero</h2>
-            <p className="section-copy">En los días calurosos de Montería, revisa el sustrato con más frecuencia y ajusta el riego según la humedad de la tierra.</p>
-            <div className="care-grid">
-              {cuidados.map(({ icon, title, text }) => (
-                <article className="care-card" key={title}>
-                  <span className="care-icon" aria-hidden="true">{icon}</span>
-                  <h3>{title}</h3>
-                  <p>{text}</p>
-                </article>
-              ))}
-            </div>
+            <p className="eyebrow">Manual interactivo · Montería</p>
+            <h2 id="care-title">Cuida tu primer romero</h2>
+            <p className="section-copy">Aprende qué hacer desde el día que llega. Lee o escucha los pasos y usa la revisión rápida cuando tengas dudas sobre tu planta.</p>
+            <RomeroGuide />
           </div>
         </section>
 
@@ -66,13 +51,13 @@ export default function Home() {
             <p className="eyebrow">Pedidos en Montería</p>
             <h2 id="order-title">Romero en maceta</h2>
             <dl className="order-details">
-              <div><dt>Precio por maceta</dt><dd>$15.000 COP</dd></div>
-              <div><dt>Domicilio en Montería</dt><dd>$3.000 COP</dd></div>
-              <div className="order-total"><dt>Total por una maceta con domicilio</dt><dd>$18.000 COP</dd></div>
+              <div><dt>Precio por maceta</dt><dd>{formatCop(plantPrice)}</dd></div>
+              <div><dt>Domicilio en Montería</dt><dd>{formatCop(deliveryPrice)}</dd></div>
+              <div className="order-total"><dt>Total por una maceta con domicilio</dt><dd>{formatCop(orderTotal(1))}</dd></div>
             </dl>
             <p>Pago por transferencia o en efectivo contra entrega.</p>
           </div>
-          <a className="button button-light" href={whatsapp}>Pedir por WhatsApp <span aria-hidden="true">↗</span></a>
+          <OrderForm number={sellerWhatsApp()} />
         </section>
       </main>
 

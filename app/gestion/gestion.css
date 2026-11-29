@@ -4,7 +4,15 @@
 .conversion-form { display: grid; gap: 14px; }
 .conversion-form h2 { font-size: 1.9rem; }
 .conversion-form label { display: grid; gap: 4px; }
-.conversion-form input:not([type="checkbox"]) { width: 100%; padding: 8px; font: inherit; border: 1px solid #aab29d; border-radius: 4px; }
+.conversion-form input:not([type="checkbox"]), .conversion-form select { width: 100%; padding: 8px; font: inherit; border: 1px solid #aab29d; border-radius: 4px; }
 .conversion-form .check { display: flex; align-items: baseline; gap: 8px; }
 .conversion-form .button { width: fit-content; border: 0; cursor: pointer; }
 .conversion-form .button:disabled { opacity: .65; cursor: wait; }
+.seller-login { width: min(100%, 510px); }
+.seller-session { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 20px; }
+.seller-session button, .seller-recent button { color: var(--ink); background: transparent; border: 0; padding: 0; text-align: left; font: inherit; text-decoration: underline; cursor: pointer; }
+.seller-orders { display: grid; gap: 20px; }
+.seller-order-summary { margin-bottom: 12px; }
+.seller-order-summary code { overflow-wrap: anywhere; }
+.seller-order-summary a { text-decoration: underline; }
+.seller-orders h2 { font-size: clamp(1.55rem, 4vw, 2.2rem); }

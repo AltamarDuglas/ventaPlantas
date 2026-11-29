@@ -1,5 +1,8 @@
 import { notFound } from 'next/navigation';
-import ConversionForm from './conversion-form';
+import { authenticatedSeller, authConfigured } from '../lib/seller-auth';
+import { database } from '../lib/store';
+import { logout } from './auth-actions';
+import { SellerLogin, SellerOrders } from './seller-panel';
 import './gestion.css';
 
 export const dynamic = 'force-dynamic';
@@ -9,17 +12,31 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function Gestion() {
-  if ((process.env.CONVERSIONS_ADMIN_KEY?.length ?? 0) < 32) notFound();
+export default async function Gestion() {
+  if (!authConfigured()) notFound();
+  const seller = await authenticatedSeller();
+  let recent = [];
+  if (seller) {
+    try {
+      recent = await database('romero_orders', { select: 'id,customer_name,amount_cop', order: 'created_at.desc', limit: '20' });
+    } catch (error) {
+      console.error('Error al listar pedidos', error.message);
+    }
+  }
 
   return (
     <main className="wrap conversion-panel">
       <a className="text-link" href="/">← Volver a la tienda</a>
       <h1>Gestión de pedidos</h1>
-      <div className="conversion-grid">
-        <ConversionForm event="Lead" />
-        <ConversionForm event="Purchase" />
-      </div>
+      {seller ? (
+        <>
+          <form className="seller-session" action={logout}>
+            <span>{seller.email}</span>
+            <button type="submit">Cerrar sesión</button>
+          </form>
+          <SellerOrders recent={recent} />
+        </>
+      ) : <SellerLogin />}
     </main>
   );
 }

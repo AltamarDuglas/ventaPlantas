@@ -1,22 +1,37 @@
 'use client';
 
 import Script from 'next/script';
-import { useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 const key = 'romero-meta-measurement';
 const subscribe = () => () => {};
 
-export default function MetaPixel({ id }) {
-  const saved = useSyncExternalStore(subscribe, () => localStorage.getItem(key), () => null);
+function savedChoice() {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+
+export default function MetaPixel({ id, purchase = null }) {
+  const saved = useSyncExternalStore(subscribe, savedChoice, () => null);
   const [choice, setChoice] = useState(null);
+  const [ready, setReady] = useState(false);
+  const tracked = useRef(null);
   const current = choice ?? saved;
 
   function choose(value) {
-    localStorage.setItem(key, value);
+    try { localStorage.setItem(key, value); } catch {}
     if (value === 'off') window.fbq?.('consent', 'revoke');
     if (value === 'on') window.fbq?.('consent', 'grant');
     setChoice(value);
   }
+
+  useEffect(() => {
+    if (!purchase || purchase.expiresAt <= Date.now() || !ready || current !== 'on' || !window.fbq || tracked.current === purchase.id) return;
+    const marker = `romero-meta-purchase:${purchase.id}`;
+    try { if (localStorage.getItem(marker)) return; } catch {}
+    window.fbq('trackSingle', id, 'Purchase', { value: purchase.amount, currency: 'COP' }, { eventID: purchase.id });
+    tracked.current = purchase.id;
+    try { localStorage.setItem(marker, '1'); } catch {}
+  }, [current, id, purchase, ready]);
 
   return (
     <>
@@ -25,7 +40,7 @@ export default function MetaPixel({ id }) {
           Medición con Meta <span>{current === 'on' ? 'activada' : 'desactivada'}</span>
         </button>
       </div>
-      {current === 'on' && <Script id="romero-meta-pixel" strategy="afterInteractive">
+      {current === 'on' && <Script id="romero-meta-pixel" strategy="afterInteractive" onReady={() => setReady(true)}>
         {`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
         n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
         n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;

@@ -14,12 +14,22 @@ La foto principal es ilustrativa. Puedes sustituirla por una foto del producto e
 
 Para sumar otra landing, crea `app/nombre/page.js`. Se abrirá en `/nombre` y compartirá el diseño base de `app/layout.js`.
 
-## Ventas y leads calificados
+## Manual de cuidados
 
-La migración en `supabase/migrations` crea la tabla privada `romero_conversions`. Para desplegar, usa los nombres de variables de `.env.example`. Copia una clave de Supabase del tipo `sb_secret_…` desde el proyecto y genera una clave aleatoria para el acceso de vendedor (por ejemplo, con `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`). Guarda las claves en `.env.local` o en Vercel y vuelve a desplegar cuando cambies las variables.
+La sección `#cuidados` tiene seis capítulos narrados, transcripciones, un diagnóstico orientativo y una lista de primera semana guardada en el navegador. Los audios en `public/romero-audio` son resúmenes con voz sintética en español. El texto y las transcripciones viven en `app/romero-guide/content.js`. Si editas una narración, actualiza su MP3 correspondiente.
+
+## Pedidos y acceso de vendedores
+
+Las migraciones en `supabase/migrations` crean las tablas privadas de pedidos, conversiones y límites de solicitudes. Usa las variables de `.env.example`. Copia `SUPABASE_URL`, `SUPABASE_SECRET_KEY` (del tipo `sb_secret_…`) y `SUPABASE_PUBLISHABLE_KEY` desde el proyecto. En **Authentication → Users** de Supabase, crea cada cuenta de vendedor con su propio correo y contraseña. Copia sus UUID en `ROMERO_SELLER_IDS`, separados por comas. Guarda las variables en `.env.local` o en Vercel y vuelve a desplegar tras cambiarlas.
+
+El comprador indica nombre, celular colombiano de diez dígitos y cantidad. El sitio calcula el precio y guarda el pedido en Supabase. El navegador conserva el código del último pedido, la cantidad y el total. El comprador puede compartir el código por WhatsApp y acordar la entrega. Los límites de pedidos usan hashes de IP y teléfono. Los intentos de acceso de vendedores tienen límites por IP y correo. En Vercel se lee la IP de la cabecera que genera la plataforma y durante el desarrollo local los intentos comparten un límite.
+
+## Ventas y leads calificados
 
 En Meta, configura el ID del píxel y un token de Conversions API. El servidor utiliza el mismo ID para enviar conversiones salvo que configures `META_DATASET_ID` por separado. El píxel registra `PageView` únicamente tras activar la medición en el pie de la landing.
 
-En `/gestion`, registra un lead cuando hayas conversado con el cliente, confirmado su intención de compra y posibilidad de entrega en Montería, y obtenido su autorización para compartir datos de medición. Registra una compra tras verificar el pago, con la referencia y el importe real. Las compras sin autorización quedan en Supabase. El clic en WhatsApp queda fuera de los eventos enviados a Meta.
+El comprador puede consultar el pago en `/pedidos/confirmacion`. Si el vendedor lo confirmó y Meta recibió la conversión del servidor, la página también manda `Purchase` con el mismo `eventID`, durante las primeras 24 horas después del envío y solo si la medición está activada y el píxel comparte el mismo conjunto de datos. Para validar el recorrido en Meta, crea un pedido de prueba, confirma el pago como vendedor y consulta el código en esa página.
 
-Cada número calificado se guarda una sola vez como lead y cada referencia de pago una sola vez como compra. Si el panel indica que el envío a Meta quedó pendiente, repite el mismo formulario tras un minuto con los mismos datos. Los envíos se intentan durante los primeros siete días tras el registro.
+En `/gestion`, inicia sesión y busca el código compartido por el comprador o abre un pedido reciente. Registra un lead cuando hayas conversado con el cliente, confirmado su intención de compra y posibilidad de entrega en Montería, y obtenido su autorización para compartir datos de medición. Confirma una compra después de verificar el pago completo. Para transferencias se pide la referencia y para efectivo se usa el código del pedido. Las compras sin autorización quedan en Supabase. El clic en WhatsApp queda fuera de los eventos enviados a Meta.
+
+Cada número calificado se guarda una sola vez como lead. Un pedido admite una sola compra y solo una compra puede usar cada referencia de pago. Los registros nuevos guardan el identificador del vendedor. Si el panel indica que el envío a Meta quedó pendiente, repite el mismo formulario tras un minuto con los mismos datos. Los envíos se intentan durante los primeros siete días tras el registro.
