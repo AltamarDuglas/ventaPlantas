@@ -11,7 +11,7 @@ export default function Home() {
   const pixel = process.env.NEXT_PUBLIC_META_PIXEL_ID;
   const configuredNumber = process.env.WHATSAPP_NUMBER?.trim();
   const number = /^57\d{10}$/.test(configuredNumber ?? '') ? configuredNumber : '573235189860';
-  const message = 'Hola, quiero pedir romero en maceta con domicilio en Montería. ¿Hay disponibilidad?';
+  const message = '¡Hola! Quiero pedir hoy 1 romero en maceta por $18.000 COP con domicilio incluido en Montería. ¿Me confirman a qué hora podrían entregármelo?';
   const whatsapp = `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 
   return (
