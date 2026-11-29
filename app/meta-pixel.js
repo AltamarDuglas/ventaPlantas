@@ -35,7 +35,7 @@ export default function MetaPixel({ id, purchase = null }) {
 
   return (
     <>
-      <div className="wrap measurement">
+      <div className="wrap measurement" id="preferencias-medicion">
         <button type="button" aria-pressed={current === 'on'} onClick={() => choose(current === 'on' ? 'off' : 'on')}>
           Medición con Meta <span>{current === 'on' ? 'activada' : 'desactivada'}</span>
         </button>

@@ -1,0 +1,30 @@
+import Link from 'next/link';
+import InformationPage, { SellerInformation } from '../components/information-page';
+import { privacyLaw } from '../lib/legal';
+
+export const metadata = { title: 'Política de privacidad | Romero de Patio', description: 'Datos de los pedidos, finalidades, uso del píxel, cookies y derechos de los titulares.' };
+
+export default function Privacy() {
+  return (
+    <InformationPage category="Información legal" title="Política de privacidad" intro="Cómo tratamos tus datos cuando visitas la tienda, haces un pedido o presentas una solicitud. Versión del 29 de noviembre de 2026.">
+      <div className="information-prose">
+        <section><h2>Quién atiende tus datos</h2><SellerInformation /><p>El canal de <Link href="/atencion">Atención y reclamos</Link> recibe las solicitudes sobre datos personales. La información de esta política se aplica a Romero de Patio y a las operaciones de esta tienda.</p></section>
+        <section><h2>Qué información tratamos</h2><ul>
+          <li><strong>Pedido.</strong> Nombre, celular, barrio, dirección, productos, total, forma de pago, código del pedido y referencia de transferencia cuando corresponde. Guardamos la aceptación de los términos y la autorización para gestionar el pedido.</li>
+          <li><strong>Atención.</strong> Nombre, medio de contacto, tipo de solicitud, descripción, código de pedido si lo suministras y estado del caso. Podemos pedir información adicional para verificar tu identidad o atender la solicitud.</li>
+          <li><strong>Seguridad.</strong> Contadores de intentos con identificadores generados a partir de la IP y, según la operación, el celular o el correo. Los proveedores de infraestructura pueden registrar datos técnicos de acceso. Pedimos únicamente los datos necesarios para cada trámite.</li>
+        </ul></section>
+        <section><h2>Para qué usamos esos datos</h2><p>Los usamos para registrar el pedido, confirmar disponibilidad, coordinar pagos y domicilios, tramitar devoluciones y reclamos, prevenir abuso y cumplir obligaciones aplicables. La información de compradores y solicitantes se consulta desde el panel de personal autorizado.</p><p>Las comunicaciones de atención se relacionan con tu pedido o solicitud. La medición publicitaria con tus datos requiere una autorización separada de la que permite gestionar tu compra.</p></section>
+        <section><h2>Cookies, almacenamiento y Meta</h2><ul>
+          <li><strong>Funciones del sitio.</strong> El navegador guarda el último código del pedido, cantidad, total y forma de pago, la lista de cuidados y el identificador temporal de un pedido en curso. Las cuentas de vendedor usan cookies de sesión.</li>
+          <li><strong>Medición opcional.</strong> Cuando el píxel está habilitado, el control de medición al pie de la tienda te permite activarlo o desactivarlo en este navegador. Si lo activas, Meta puede recibir visitas, datos técnicos y, cuando corresponda, la confirmación de compra. La preferencia queda guardada en el navegador.</li>
+          <li><strong>Confirmación por servidor.</strong> Si autorizas por separado la medición publicitaria, podemos enviar un evento de interés calificado o pago confirmado a Meta. Este puede incluir un teléfono convertido en hash, el importe y la moneda de la compra y un identificador del evento. El hash sigue siendo un dato asociado a la medición.</li>
+        </ul><p>Puedes cambiar tu elección en <Link href="/#preferencias-medicion">Preferencias de medición</Link> cuando el píxel esté disponible. Para retirar una autorización dada por otro canal, usa <Link href="/atencion">Atención y reclamos</Link>.</p></section>
+        <section><h2>Quién presta servicios de apoyo</h2><p>Usamos Vercel para alojar la tienda y Supabase para almacenar pedidos, solicitudes y accesos del panel. WhatsApp interviene si eliges escribirnos en esa plataforma o si es el medio de contacto de tu pedido. Meta interviene en la medición autorizada. El personal de entrega recibe los datos necesarios para llevar tu pedido. Algunos servicios pueden involucrar tratamiento fuera de Colombia. Aplicamos las reglas correspondientes a cada proveedor y finalidad.</p></section>
+        <section><h2>Cuánto tiempo conservamos la información</h2><p>Conservamos los datos del pedido y la atención durante el tiempo necesario para gestionar la operación, resolver solicitudes y atender obligaciones legales, contables o garantías aplicables. Luego procede su supresión, anonimización o conservación restringida cuando una obligación lo requiera. Puedes borrar los datos locales desde los ajustes de tu navegador.</p></section>
+        <section><h2>Tus derechos y cómo ejercerlos</h2><p>Puedes conocer, actualizar y corregir tus datos, solicitar acceso gratuito y prueba de la autorización cuando aplique, preguntar por el uso de la información y pedir la supresión o revocar la autorización cuando proceda. Presenta tu consulta en <Link href="/atencion">Atención y reclamos</Link>. Describe tu solicitud, deja un medio de respuesta y comparte solo datos necesarios para verificarla.</p><p>Las consultas se atienden en hasta <strong>10 días hábiles</strong>, con una extensión informada de hasta cinco días hábiles cuando corresponda. Los reclamos se atienden en hasta <strong>15 días hábiles</strong> desde el día hábil siguiente a su recepción completa, con una extensión informada de hasta ocho días hábiles en los casos previstos por la ley. Si procede, una vez agotado el trámite directo puedes acudir a la Superintendencia de Industria y Comercio. <a href={privacyLaw}>Ley 1581 de 2012</a> · <a href="https://sedeelectronica.sic.gov.co/atencion-y-servicios-a-la-ciudadania/preguntas-frecuentes?page=0">Orientación de la SIC</a></p></section>
+        <section><h2>Cambios en la política</h2><p>Publicaremos la fecha y el contenido de cada actualización. Los cambios sustanciales se comunicarán de acuerdo con las reglas aplicables y se pedirá una nueva autorización cuando proceda.</p></section>
+      </div>
+    </InformationPage>
+  );
+}

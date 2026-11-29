@@ -19,3 +19,11 @@
 .seller-meta-test { margin-top: 20px; max-width: 580px; }
 .seller-meta-test summary { cursor: pointer; font-weight: 700; }
 .seller-meta-test form { margin-top: 12px; }
+.seller-support { margin-top: 20px; }
+.seller-support-case { border-top: 1px solid #dce0d0; margin-top: 12px; padding-top: 12px; }
+.seller-support-case summary { cursor: pointer; font-weight: 650; }
+.seller-support-case p { margin-top: 6px; }
+.seller-support-case code { overflow-wrap: anywhere; }
+.seller-support-description { white-space: pre-wrap; overflow-wrap: anywhere; }
+.seller-support-case a { text-decoration: underline; }
+.seller-support-case form { margin-top: 12px; max-width: 400px; }

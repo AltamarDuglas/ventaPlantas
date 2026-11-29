@@ -1,6 +1,7 @@
 'use client';
 
-import { useActionState, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { startTransition, useActionState, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import Link from 'next/link';
 import { deliveryPrice, formatCop, maxQuantity, orderTokenPattern, orderTotal, paymentMethods, plantPrice } from '../lib/product';
 import { createOrder } from './actions';
 import { draftStorageKey, orderStorageKey, savedOrder } from './browser-order';
@@ -95,6 +96,7 @@ function NewOrder({ number, onReset }) {
   const ready = useSyncExternalStore(subscribe, clientReady, serverReady);
   const [step, setStep] = useState(0);
   const [contact, setContact] = useState({ name: '', phone: '', neighborhood: '', address: '', payment: '' });
+  const [consent, setConsent] = useState({ terms: false, data: false });
   const [quantity, setQuantity] = useState('1');
   const [state, submit, pending] = useActionState(createOrder, null);
   const request = useRef(null);
@@ -124,7 +126,9 @@ function NewOrder({ number, onReset }) {
     setContact(current => ({ ...current, [name]: value }));
   }
 
-  function send(data) {
+  function send(event) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
     if (!request.current) {
       let savedDraft;
       try { savedDraft = sessionStorage.getItem(draftStorageKey); } catch {}
@@ -132,7 +136,7 @@ function NewOrder({ number, onReset }) {
       try { sessionStorage.setItem(draftStorageKey, request.current); } catch {}
     }
     data.set('request_id', request.current);
-    submit(data);
+    startTransition(() => submit(data));
   }
 
   const count = Number(quantity);
@@ -156,7 +160,7 @@ function NewOrder({ number, onReset }) {
   }
 
   return (
-    <form className="order-entry checkout-entry" action={send}>
+    <form className="order-entry checkout-entry" method="post" onSubmit={send}>
       <CheckoutProgress step={1} />
       <h3 id="checkout-heading" tabIndex={-1}>Entrega y pago</h3>
       <p>Compra como invitado · Domicilio en Montería</p>
@@ -180,11 +184,19 @@ function NewOrder({ number, onReset }) {
       </fieldset>
       <div hidden><label>Sitio web <input name="website" tabIndex={-1} autoComplete="off" /></label></div>
       <CheckoutTotal count={count} amount={orderTotal(count)} />
+      <small>Por WhatsApp acuerdas la disponibilidad y el plazo de entrega antes de hacer una transferencia.</small>
+      <label className="checkout-legal">
+        <input type="checkbox" name="accept_terms" required checked={consent.terms} onChange={event => setConsent({ ...consent, terms: event.target.checked })} />
+        <span>Acepto los <Link href="/terminos" target="_blank">términos de compra</Link> y la <Link href="/entregas-y-devoluciones" target="_blank">política de entregas y devoluciones</Link>.</span>
+      </label>
+      <label className="checkout-legal">
+        <input type="checkbox" name="authorize_data" required checked={consent.data} onChange={event => setConsent({ ...consent, data: event.target.checked })} />
+        <span>Autorizo usar mis datos para gestionar este pedido. <Link href="/privacidad" target="_blank">Política de privacidad</Link>.</span>
+      </label>
       <div className="order-entry-actions">
         <button className="button" disabled={pending}>{pending ? 'Creando pedido…' : 'Confirmar pedido'}</button>
         <button className="order-text-button" type="button" disabled={pending} onClick={() => changeStep(0)}>Editar carrito</button>
       </div>
-      <small>El nombre, el celular y la dirección se usan para coordinar tu pedido.</small>
       {state?.error && <p role="alert">{state.error}</p>}
       {state?.contact && <AskOnWhatsApp number={number} count={count} verify />}
       {state?.reset && <button className="order-text-button" type="button" onClick={onReset}>Empezar otro pedido</button>}

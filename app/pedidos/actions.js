@@ -2,6 +2,7 @@
 
 import { allowRequest, database, databaseConfigured, requestIp } from '../lib/store';
 import { formatCop, maxQuantity, orderTokenPattern, orderTotal, paymentMethods, sellerWhatsApp } from '../lib/product';
+import { policyVersion } from '../lib/legal';
 
 const orderFields = 'id,customer_name,phone,quantity,amount_cop,delivery_address,delivery_neighborhood,payment_method';
 const errorMessage = (error) => ({ error });
@@ -33,6 +34,9 @@ export async function createOrder(_state, form) {
     return errorMessage('Escribe una dirección completa y el barrio de entrega en Montería.');
   }
   if (!Object.hasOwn(paymentMethods, payment_method)) return errorMessage('Elige cómo quieres pagar.');
+  if (form.get('accept_terms') !== 'on' || form.get('authorize_data') !== 'on') {
+    return errorMessage('Revisa los términos de compra y autoriza el uso de los datos necesarios para gestionar tu pedido.');
+  }
 
   try {
     if (!await allowRequest('orders-ip', await requestIp()) || !await allowRequest('orders-phone', phone)) {
@@ -45,7 +49,10 @@ export async function createOrder(_state, form) {
       [row] = await database('romero_orders', { on_conflict: 'request_id', select: orderFields }, {
         method: 'POST',
         prefer: 'resolution=ignore-duplicates,return=representation',
-        body: { request_id, customer_name, phone, quantity, amount_cop: orderTotal(quantity), delivery_address, delivery_neighborhood, payment_method },
+        body: {
+          request_id, customer_name, phone, quantity, amount_cop: orderTotal(quantity), delivery_address, delivery_neighborhood,
+          payment_method, terms_version: policyVersion, privacy_version: policyVersion, accepted_at: new Date().toISOString(),
+        },
       });
       if (!row) [row] = await database('romero_orders', lookup);
     }

@@ -58,8 +58,42 @@ h2 { font-size: clamp(2.7rem, 5vw, 4.25rem); line-height: 1.04; margin-block: 10
 .order-total { border-top: 1px solid #627262; padding-top: 6px; font-weight: 700; }
 .button-light { color: var(--ink); background: #f3e7d1; flex-shrink: 0; }
 .button-light:hover { background: #fff6e5; }
-.site-footer { min-height: 80px; gap: 12px; border-top: 1px solid var(--line); }
+.site-footer { min-height: 80px; gap: 20px; padding-block: 20px; border-top: 1px solid var(--line); }
 .site-footer p { font-size: .85rem; }
+.footer-nav { flex-wrap: wrap; gap: 6px 16px; justify-content: end; font-size: .85rem; }
+.footer-nav a { text-decoration: underline; text-underline-offset: 3px; }
+.information-page { max-width: 860px; padding-block: 45px 60px; }
+.information-wide { max-width: 1200px; }
+.information-heading { margin-bottom: clamp(22px, 5vw, 50px); }
+.information-heading h1 { font-size: clamp(2.7rem, 6.8vw, 5.4rem); }
+.information-heading > p:last-child { max-width: 63ch; color: #4e594a; font-size: 1.08rem; }
+.information-prose { display: grid; gap: 21px; }
+.information-prose section { border-top: 1px solid var(--line); padding-top: 12px; }
+.information-prose h2, .support-card h2 { font-size: clamp(1.65rem, 3vw, 2.4rem); margin-block: 0 9px; }
+.information-prose p + p { margin-top: 10px; }
+.information-prose ul, .information-prose ol { padding-left: 24px; margin-block: 9px; }
+.information-prose li + li { margin-top: 4px; }
+.information-prose a, .about-photo a, .support-check a { text-decoration: underline; text-underline-offset: 3px; }
+.information-contact { display: grid; gap: 5px; border: 1px solid var(--line); padding: 14px; border-radius: 7px; background: #edf0e4; }
+.information-contact div { display: grid; grid-template-columns: 1fr 1.2fr; gap: 8px; }
+.information-contact dt { font-weight: 650; }
+.information-contact dd { margin: 0; overflow-wrap: anywhere; }
+.about-story { display: grid; grid-template-columns: .85fr 1fr; align-items: start; gap: clamp(22px, 5vw, 68px); }
+.about-photo img { width: 100%; height: auto; aspect-ratio: 4 / 4.8; object-fit: cover; object-position: center 78%; border-radius: 9px; display: block; }
+.about-photo figcaption { color: #4e594a; margin-top: 7px; font-size: .8rem; }
+.about-purpose { margin-top: 38px; padding: clamp(20px, 5vw, 53px); border-radius: 10px; background: #e7ecdc; }
+.about-purpose h2 { margin-top: 0; }
+.about-purpose p { max-width: 70ch; margin-top: 12px; }
+.support-grid { display: grid; grid-template-columns: 1.12fr .9fr; align-items: start; gap: 16px; margin-bottom: 25px; }
+.support-card { display: grid; gap: 11px; min-width: 0; background: #fcfaf3; border: 1px solid var(--line); border-radius: 9px; padding: clamp(15px, 3vw, 23px); }
+.support-card label { display: grid; gap: 4px; font-weight: 650; }
+.support-card :is(input:not([type="checkbox"]), select, textarea) { width: 100%; padding: 8px; border: 1px solid #aab29d; border-radius: 4px; color: var(--ink); background: #fff; font: inherit; }
+.support-card .support-check { display: flex; align-items: baseline; gap: 8px; font-weight: 400; }
+.support-card button { justify-self: start; cursor: pointer; }
+.support-card .button { border: 0; }
+.support-receipt { background: #e9edde; border-radius: 6px; padding: 10px 12px; }
+.support-receipt p + p { margin-top: 7px; }
+.support-receipt code { overflow-wrap: anywhere; }
 .measurement { padding-block: 0 22px; }
 .measurement button { padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: .85rem; text-decoration: underline; cursor: pointer; }
 
@@ -78,6 +112,10 @@ h2 { font-size: clamp(2.7rem, 5vw, 4.25rem); line-height: 1.04; margin-block: 10
   .hero-photo { aspect-ratio: 1.14; }
   .care { padding-block: 42px; }
   .order { flex-direction: column; align-items: flex-start; margin-block: 36px 22px; }
+  .site-footer { align-items: start; flex-direction: column; }
+  .footer-nav { justify-content: start; }
+  .about-story, .support-grid { grid-template-columns: minmax(0, 1fr); }
+  .about-photo img { aspect-ratio: 5 / 4; }
 }
 @media (max-width: 390px) {
   .care-grid { grid-template-columns: 1fr; }

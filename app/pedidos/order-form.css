@@ -23,6 +23,9 @@
 .checkout-payment label:has(:checked) { border-color: #6d8765; background: #e8edde; }
 .checkout-payment input { width: auto; accent-color: #30482e; }
 .checkout-payment small { font-weight: 400; }
+.order-entry .checkout-legal { display: flex; gap: 8px; align-items: baseline; line-height: 1.4; font-size: .91rem; font-weight: 400; }
+.checkout-legal input { width: auto; accent-color: #30482e; }
+.checkout-legal a { text-decoration: underline; text-underline-offset: 2px; }
 .checkout-total { display: grid; gap: 3px; margin: 0; padding: 9px 12px; background: #e8edde; border-radius: 6px; }
 .checkout-total div { display: flex; justify-content: space-between; gap: 8px; }
 .checkout-total dd { margin: 0; white-space: nowrap; }

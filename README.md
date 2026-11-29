@@ -16,6 +16,12 @@ La foto principal es ilustrativa. Puedes sustituirla por una foto del producto e
 
 Para sumar otra landing, crea `app/nombre/page.js`. Se abrirá en `/nombre` y compartirá el diseño base de `app/layout.js`.
 
+## Información legal y atención
+
+El pie enlaza `/sobre-nosotros`, `/privacidad`, `/terminos`, `/entregas-y-devoluciones` y `/atencion`. Cuando estén confirmados para publicarse, usa `ROMERO_LEGAL_NAME`, `ROMERO_LEGAL_NIT`, `ROMERO_LEGAL_ADDRESS` y `ROMERO_LEGAL_EMAIL` para mostrar los datos del titular. Los pedidos nuevos guardan la aceptación y la versión de los documentos. Si cambias sustancialmente los documentos, actualiza su fecha y `policyVersion` en `app/lib/legal.js`.
+
+`/atencion` guarda la solicitud en Supabase y devuelve un radicado con fecha, hora y estado. En `/gestion`, el vendedor revisa las solicitudes abiertas, contacta a la persona por el medio indicado y actualiza el estado. La consulta pública por radicado solo muestra la fecha y el estado.
+
 ## Manual de cuidados
 
 La sección `#cuidados` reúne seis capítulos, una consulta de riego según el estado de la tierra y una lista para la primera semana guardada en el navegador. Los textos y las fuentes viven en `app/romero-guide/content.js`.

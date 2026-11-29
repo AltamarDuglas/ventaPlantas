@@ -1,4 +1,5 @@
 import MetaPixel from './meta-pixel';
+import SiteFooter from './components/site-footer';
 import RomeroGuide from './romero-guide/guide';
 import OrderForm from './pedidos/order-form';
 import { deliveryPrice, formatCop, orderTotal, plantPrice, sellerWhatsApp } from './lib/product';
@@ -59,10 +60,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="wrap site-footer">
-        <a className="brand" href="#inicio">Romero<span> de Patio</span></a>
-        <p>Montería, Córdoba</p>
-      </footer>
+      <SiteFooter />
       {/^\d+$/.test(pixel ?? '') && <MetaPixel id={pixel} />}
     </>
   );
