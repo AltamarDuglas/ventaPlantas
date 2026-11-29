@@ -1,6 +1,7 @@
 'use client';
 
 import { startTransition, useActionState } from 'react';
+import Link from 'next/link';
 import { formatCop, paymentMethods } from '../lib/product';
 import { lookupOrder, testMetaConnection } from './actions';
 import { login } from './auth-actions';
@@ -14,6 +15,7 @@ export function SellerLogin() {
       <label>Correo <input type="email" name="email" autoComplete="username" maxLength={254} required /></label>
       <label>Contraseña <input type="password" name="password" autoComplete="current-password" maxLength={200} required /></label>
       <button className="button" disabled={pending}>{pending ? 'Verificando…' : 'Iniciar sesión'}</button>
+      <Link className="seller-recovery-link" href="/gestion/recuperar">¿Olvidaste tu contraseña?</Link>
       {state && <p role="alert">{state.text}</p>}
     </form>
   );
