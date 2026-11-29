@@ -7,6 +7,8 @@ import { draftStorageKey, orderStorageKey, savedOrder } from './browser-order';
 import './order-form.css';
 
 const subscribe = () => () => {};
+const clientReady = () => true;
+const serverReady = () => false;
 
 function readOrder(value) {
   try {
@@ -90,6 +92,7 @@ function OrderReceipt({ order, number, onReset }) {
 }
 
 function NewOrder({ number, onReset }) {
+  const ready = useSyncExternalStore(subscribe, clientReady, serverReady);
   const [step, setStep] = useState(0);
   const [contact, setContact] = useState({ name: '', phone: '', neighborhood: '', address: '', payment: '' });
   const [quantity, setQuantity] = useState('1');
@@ -147,7 +150,7 @@ function NewOrder({ number, onReset }) {
           </label>
         </div>
         {validCount && <CheckoutTotal count={count} amount={orderTotal(count)} />}
-        <button className="button" disabled={!validCount}>Continuar con la entrega</button>
+        <button className="button" disabled={!ready || !validCount}>Continuar con la entrega</button>
       </form>
     );
   }
