@@ -2,7 +2,7 @@
 
 import { startTransition, useActionState } from 'react';
 import { formatCop, paymentMethods } from '../lib/product';
-import { lookupOrder } from './actions';
+import { lookupOrder, testMetaConnection } from './actions';
 import { login } from './auth-actions';
 import ConversionForm from './conversion-form';
 
@@ -16,6 +16,24 @@ export function SellerLogin() {
       <button className="button" disabled={pending}>{pending ? 'Verificando…' : 'Iniciar sesión'}</button>
       {state && <p role="alert">{state.text}</p>}
     </form>
+  );
+}
+
+export function MetaConnectionTest() {
+  const [state, submit, pending] = useActionState(testMetaConnection, null);
+  return (
+    <details className="care-card seller-meta-test">
+      <summary>Probar conexión con Meta</summary>
+      <form className="conversion-form" action={submit}>
+        <p>Deja abierta la pestaña Probar eventos de Meta y pega su código. La prueba envía RomeroConnectionTest.</p>
+        <label>Código de prueba de Meta
+          <input name="test_code" placeholder="TEST…" maxLength={32} autoComplete="off" required />
+        </label>
+        <label className="check"><input type="checkbox" name="permission" required /> Autorizo usar mi correo de vendedor, convertido en hash, para esta prueba.</label>
+        <button className="button" disabled={pending}>{pending ? 'Enviando…' : 'Enviar prueba a Meta'}</button>
+        {state && <p role="status">{state.text}</p>}
+      </form>
+    </details>
   );
 }
 

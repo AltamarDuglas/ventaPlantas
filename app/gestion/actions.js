@@ -1,9 +1,10 @@
 'use server';
 
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { authenticatedSeller } from '../lib/seller-auth';
-import { database } from '../lib/store';
+import { allowRequest, database } from '../lib/store';
 import { orderTokenPattern } from '../lib/product';
+import { metaConfiguration, postMetaEvent } from '../lib/meta';
 
 const sha256 = (value) => createHash('sha256').update(value).digest('hex');
 const fields = 'id,event_name,phone_hash,amount_cop,occurred_at,meta_sent_at,order_id';
@@ -34,10 +35,8 @@ export async function lookupOrder(_state, form) {
 }
 
 async function sendToMeta(row) {
-  const dataset = process.env.META_DATASET_ID || process.env.NEXT_PUBLIC_META_PIXEL_ID;
-  const token = process.env.META_CAPI_ACCESS_TOKEN;
-  const version = process.env.META_GRAPH_API_VERSION || 'v25.0';
-  if (!/^\d+$/.test(dataset ?? '') || !token || !/^v\d+\.\d+$/.test(version)) {
+  const config = metaConfiguration();
+  if (!config) {
     return message('Guardado en Supabase. Configura Meta y vuelve a enviar el mismo registro.');
   }
 
@@ -71,15 +70,7 @@ async function sendToMeta(row) {
   };
 
   try {
-    const response = await fetch(`https://graph.facebook.com/${version}/${dataset}/events`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ data: [event] }),
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!response.ok || (await response.json()).events_received !== 1) {
-      throw new Error(`Meta HTTP ${response.status}`);
-    }
+    await postMetaEvent(config, event);
     const [updated] = await conversions(claim, {
       method: 'PATCH',
       prefer: 'return=representation',
@@ -90,6 +81,33 @@ async function sendToMeta(row) {
   } catch (error) {
     console.error('Error de envío de conversión', error.message);
     return message('Guardado en Supabase. El envío a Meta quedó pendiente. Repite el mismo registro en un minuto.');
+  }
+}
+
+export async function testMetaConnection(_state, form) {
+  const seller = await authenticatedSeller();
+  if (!seller?.email) return message('Inicia sesión como vendedor para probar Meta.');
+  const code = String(form.get('test_code') ?? '').trim().toUpperCase();
+  if (!/^TEST[A-Z0-9]{1,28}$/.test(code)) return message('Copia el código TEST de Probar eventos.');
+  if (form.get('permission') !== 'on') return message('Autoriza el uso de tu correo de vendedor para esta prueba.');
+  const config = metaConfiguration();
+  if (!config) return message('Falta el ID del píxel o conjunto de datos y el token de Conversions API en Vercel.');
+
+  try {
+    if (!await allowRequest('seller-email', `meta-test:${seller.id}`)) return message('Espera unos minutos antes de repetir la prueba.');
+    await postMetaEvent(config, {
+      event_name: 'RomeroConnectionTest',
+      event_id: randomUUID(),
+      event_time: Math.floor(Date.now() / 1000),
+      action_source: 'system_generated',
+      opt_out: true,
+      user_data: { em: [sha256(seller.email.trim().toLowerCase())] },
+    }, code);
+    return message('Meta aceptó RomeroConnectionTest. Búscalo en Probar eventos como un evento del servidor.');
+  } catch (error) {
+    console.error('Error en la prueba de Meta', error.message);
+    const detail = /^Meta HTTP \d{3}(?: \(código \d+\))?$/.test(error.message) ? ` ${error.message}.` : '';
+    return message(`No pudimos completar la prueba.${detail} Revisa el token, el conjunto de datos y el código TEST.`);
   }
 }
 

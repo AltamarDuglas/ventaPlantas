@@ -16,3 +16,6 @@
 .seller-order-summary code { overflow-wrap: anywhere; }
 .seller-order-summary a { text-decoration: underline; }
 .seller-orders h2 { font-size: clamp(1.55rem, 4vw, 2.2rem); }
+.seller-meta-test { margin-top: 20px; max-width: 580px; }
+.seller-meta-test summary { cursor: pointer; font-weight: 700; }
+.seller-meta-test form { margin-top: 12px; }

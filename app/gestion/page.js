@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import { authenticatedSeller, authConfigured } from '../lib/seller-auth';
 import { database } from '../lib/store';
 import { logout } from './auth-actions';
-import { SellerLogin, SellerOrders } from './seller-panel';
+import { MetaConnectionTest, SellerLogin, SellerOrders } from './seller-panel';
 import './gestion.css';
 
 export const dynamic = 'force-dynamic';
@@ -35,6 +35,7 @@ export default async function Gestion() {
             <button type="submit">Cerrar sesión</button>
           </form>
           <SellerOrders recent={recent} />
+          <MetaConnectionTest />
         </>
       ) : <SellerLogin />}
     </main>
