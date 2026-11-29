@@ -94,8 +94,17 @@ h2 { font-size: clamp(2.7rem, 5vw, 4.25rem); line-height: 1.04; margin-block: 10
 .support-receipt { background: #e9edde; border-radius: 6px; padding: 10px 12px; }
 .support-receipt p + p { margin-top: 7px; }
 .support-receipt code { overflow-wrap: anywhere; }
-.measurement { padding-block: 0 22px; }
-.measurement button { padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: .85rem; text-decoration: underline; cursor: pointer; }
+.privacy-choice { position: fixed; z-index: 50; inset: auto 18px 18px; display: flex; align-items: end; justify-content: space-between; gap: 24px; width: min(840px, calc(100% - 36px)); margin-inline: auto; padding: 22px 24px; border: 1px solid #d5d8c8; border-radius: 10px; background: #fcfaf3; box-shadow: 0 12px 42px #1d2d2033; }
+.privacy-choice-copy { max-width: 52ch; }
+.privacy-choice-copy .eyebrow { font-size: .65rem; }
+.privacy-choice-copy h2 { margin-block: 4px 6px; font-size: 1.55rem; }
+.privacy-choice-copy p:not(.eyebrow) { color: #4e594a; font-size: .87rem; line-height: 1.45; }
+.privacy-choice-copy a { display: inline-block; margin-top: 7px; font-size: .82rem; text-decoration: underline; text-underline-offset: 3px; }
+.privacy-choice-actions { display: grid; gap: 8px; min-width: 165px; }
+.privacy-choice-actions button { min-height: 42px; padding: 8px 12px; border: 1px solid #87917c; border-radius: 5px; color: var(--ink); background: transparent; font: inherit; font-size: .84rem; font-weight: 650; cursor: pointer; }
+.privacy-choice-actions .privacy-choice-accept { color: white; border-color: #30482e; background: #30482e; }
+.privacy-choice-actions .privacy-choice-reject { border-color: transparent; text-decoration: underline; }
+.privacy-choice-actions button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 @media (max-width: 950px) {
   .wrap { width: calc(100% - 56px); }
@@ -116,6 +125,8 @@ h2 { font-size: clamp(2.7rem, 5vw, 4.25rem); line-height: 1.04; margin-block: 10
   .footer-nav { justify-content: start; }
   .about-story, .support-grid { grid-template-columns: minmax(0, 1fr); }
   .about-photo img { aspect-ratio: 5 / 4; }
+  .privacy-choice { inset: auto 9px 9px; flex-direction: column; align-items: stretch; gap: 12px; width: calc(100% - 18px); padding: 17px; }
+  .privacy-choice-actions { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 390px) {
   .care-grid { grid-template-columns: 1fr; }
