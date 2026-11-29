@@ -2,6 +2,7 @@ import MetaPixel from './meta-pixel';
 import RomeroGuide from './romero-guide/guide';
 import OrderForm from './pedidos/order-form';
 import { deliveryPrice, formatCop, orderTotal, plantPrice, sellerWhatsApp } from './lib/product';
+import { databaseConfigured } from './lib/store';
 import './romero-guide/guide.css';
 
 export default function Home() {
@@ -54,7 +55,7 @@ export default function Home() {
             </dl>
             <p>Pago por transferencia o en efectivo contra entrega.</p>
           </div>
-          <OrderForm number={sellerWhatsApp()} />
+          <OrderForm number={sellerWhatsApp()} onlineAvailable={databaseConfigured()} />
         </section>
       </main>
 

@@ -10,6 +10,8 @@ Ejecuta `npm install` y luego `npm run dev`. Abre http://localhost:3000. Ejecuta
 
 Importa el repositorio en Vercel como proyecto de Next.js. La landing usa el número de WhatsApp del negocio. Para cambiarlo, configura `WHATSAPP_NUMBER` empezando por `57` y seguido de los diez dígitos, sin espacios ni signo de suma. En local, define la variable en `.env.local`. En Vercel, vuelve a desplegar después de cambiarla.
 
+Para activar el carrito, añade `SUPABASE_URL` y `SUPABASE_SECRET_KEY` al entorno **Production** en Vercel y vuelve a desplegar. Si esas variables faltan durante la compilación, la tienda ofrece el pedido directo por WhatsApp. Un pedido por ese canal se coordina manualmente y no genera por sí solo un código de pedido ni una conversión.
+
 La foto principal es ilustrativa. Puedes sustituirla por una foto del producto en `public/romero.webp`.
 
 Para sumar otra landing, crea `app/nombre/page.js`. Se abrirá en `/nombre` y compartirá el diseño base de `app/layout.js`.

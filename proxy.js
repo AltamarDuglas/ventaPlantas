@@ -1,11 +1,12 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse } from 'next/server';
+import { supabasePublishableKey, supabaseUrl } from './app/lib/supabase-config';
 
 export async function proxy(request) {
   let response = NextResponse.next({ request });
-  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_PUBLISHABLE_KEY || !process.env.ROMERO_SELLER_IDS) return response;
+  if (!supabaseUrl() || !supabasePublishableKey() || !process.env.ROMERO_SELLER_IDS) return response;
 
-  const client = createServerClient(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY, {
+  const client = createServerClient(supabaseUrl(), supabasePublishableKey(), {
     cookieOptions: { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/' },
     cookies: {
       getAll: () => request.cookies.getAll(),

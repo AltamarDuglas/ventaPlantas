@@ -8,7 +8,7 @@ const errorMessage = (error) => ({ error });
 
 export async function createOrder(_state, form) {
   if (form.get('website')) return errorMessage('No pudimos crear el pedido. Revisa los datos e inténtalo de nuevo.');
-  if (!databaseConfigured()) return errorMessage('Los pedidos en línea se están habilitando.');
+  if (!databaseConfigured()) return { offline: true };
 
   const customer_name = String(form.get('name') ?? '').trim().replace(/\s+/g, ' ').normalize('NFC');
   const phone = String(form.get('phone') ?? '').trim();
@@ -58,7 +58,7 @@ export async function createOrder(_state, form) {
     return { id: row.id, quantity: row.quantity, amount: row.amount_cop, payment: row.payment_method, whatsapp: `https://wa.me/${sellerWhatsApp()}?text=${encodeURIComponent(message)}` };
   } catch (error) {
     console.error('No se pudo registrar el pedido', error.message);
-    return errorMessage('No pudimos verificar el pedido. Vuelve a intentarlo con los mismos datos.');
+    return { error: 'No pudimos verificar el pedido. Reintenta con los mismos datos o consulta por WhatsApp antes de hacer otro pedido.', contact: true };
   }
 }
 

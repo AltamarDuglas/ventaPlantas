@@ -1,11 +1,12 @@
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { databaseConfigured } from './store';
+import { supabasePublishableKey, supabaseUrl } from './supabase-config';
 
 export const sellerCookieOptions = { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/' };
 
 export function authConfigured() {
-  return Boolean(databaseConfigured() && process.env.SUPABASE_PUBLISHABLE_KEY && process.env.ROMERO_SELLER_IDS);
+  return Boolean(databaseConfigured() && supabasePublishableKey() && process.env.ROMERO_SELLER_IDS);
 }
 
 export function isSeller(user) {
@@ -15,7 +16,7 @@ export function isSeller(user) {
 
 export async function createSellerClient() {
   const store = await cookies();
-  return createServerClient(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY, {
+  return createServerClient(supabaseUrl(), supabasePublishableKey(), {
     cookieOptions: sellerCookieOptions,
     cookies: {
       getAll: () => store.getAll(),

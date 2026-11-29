@@ -1,17 +1,19 @@
 import { createHmac } from 'node:crypto';
 import { isIP } from 'node:net';
 import { headers } from 'next/headers';
+import { supabaseSecret, supabaseUrl } from './supabase-config';
 
 export function databaseConfigured() {
-  return Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SECRET_KEY);
+  return Boolean(supabaseUrl() && supabaseSecret());
 }
 
 export async function database(path, query = {}, options = {}) {
-  const key = process.env.SUPABASE_SECRET_KEY;
-  const response = await fetch(`${process.env.SUPABASE_URL.replace(/\/$/, '')}/rest/v1/${path}?${new URLSearchParams(query)}`, {
+  const key = supabaseSecret();
+  const response = await fetch(`${supabaseUrl().replace(/\/$/, '')}/rest/v1/${path}?${new URLSearchParams(query)}`, {
     method: options.method ?? 'GET',
     headers: {
       apikey: key,
+      ...(key.startsWith('eyJ') ? { Authorization: `Bearer ${key}` } : {}),
       'Content-Type': 'application/json',
       ...(options.prefer ? { Prefer: options.prefer } : {}),
     },
@@ -30,6 +32,6 @@ export async function requestIp() {
 }
 
 export async function allowRequest(scope, value) {
-  const p_subject = createHmac('sha256', process.env.SUPABASE_SECRET_KEY).update(value).digest('hex');
+  const p_subject = createHmac('sha256', supabaseSecret()).update(value).digest('hex');
   return database('rpc/romero_allow_request', {}, { method: 'POST', body: { p_scope: scope, p_subject } });
 }

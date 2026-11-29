@@ -37,6 +37,25 @@ function CheckoutTotal({ count, amount }) {
   );
 }
 
+function AskOnWhatsApp({ number, count = 1, verify = false }) {
+  const quantity = Number.isInteger(count) && count >= 1 && count <= maxQuantity ? count : 1;
+  const product = quantity === 1 ? '1 romero en maceta' : `${quantity} romeros en maceta`;
+  const message = verify
+    ? `¡Hola! Intenté pedir ${product} en la página. ¿Me ayudan a verificar si llegó el pedido y coordinar la entrega en Montería?`
+    : `¡Hola! Quiero pedir hoy ${product} por ${formatCop(orderTotal(quantity))} con domicilio incluido en Montería. ¿A qué hora podrían entregármelo?`;
+  return <a className="button" href={`https://wa.me/${number}?text=${encodeURIComponent(message)}`}>{verify ? 'Consultar por WhatsApp' : 'Pedir por WhatsApp'}</a>;
+}
+
+function WhatsAppOrder({ number, count }) {
+  return (
+    <div className="order-entry checkout-entry">
+      <h3>Pide tu romero por WhatsApp</h3>
+      <p>Confirma la disponibilidad y coordina la entrega en Montería con el vendedor.</p>
+      <AskOnWhatsApp number={number} count={count} />
+    </div>
+  );
+}
+
 function OrderReceipt({ order, number, onReset }) {
   const [status, setStatus] = useState('');
   const message = `¡Hola! Ya hice el pedido ${order.id} por ${formatCop(order.amount)} con domicilio en Montería. ¿Me confirman la hora de entrega?`;
@@ -86,6 +105,7 @@ function NewOrder({ number, onReset }) {
   }, [state]);
 
   if (state?.id) return <OrderReceipt order={state} number={number} onReset={onReset} />;
+  if (state?.offline) return <WhatsAppOrder number={number} count={Number(quantity)} />;
 
   function changeStep(next) {
     setStep(next);
@@ -163,12 +183,13 @@ function NewOrder({ number, onReset }) {
       </div>
       <small>El nombre, el celular y la dirección se usan para coordinar tu pedido.</small>
       {state?.error && <p role="alert">{state.error}</p>}
+      {state?.contact && <AskOnWhatsApp number={number} count={count} verify />}
       {state?.reset && <button className="order-text-button" type="button" onClick={onReset}>Empezar otro pedido</button>}
     </form>
   );
 }
 
-export default function OrderForm({ number }) {
+export default function OrderForm({ number, onlineAvailable }) {
   const [reset, setReset] = useState(0);
   const stored = useSyncExternalStore(subscribe, savedOrder, () => '');
   const order = reset ? null : readOrder(stored);
@@ -180,5 +201,6 @@ export default function OrderForm({ number }) {
   }
 
   if (order) return <OrderReceipt order={order} number={number} onReset={startOver} />;
+  if (!onlineAvailable) return <WhatsAppOrder number={number} />;
   return <NewOrder key={reset} number={number} onReset={startOver} />;
 }
