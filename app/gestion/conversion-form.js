@@ -3,9 +3,9 @@
 import { useActionState, useState } from 'react';
 import { registerConversion } from './actions';
 
-export default function ConversionForm({ event, orderId, paid }) {
+export default function ConversionForm({ event, orderId, paid, preferredMethod }) {
   const [state, submit, pending] = useActionState(registerConversion, null);
-  const [method, setMethod] = useState('');
+  const [method, setMethod] = useState(preferredMethod ?? '');
   const lead = event === 'Lead';
 
   return (

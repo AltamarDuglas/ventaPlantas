@@ -1,9 +1,9 @@
 'use server';
 
 import { allowRequest, database, databaseConfigured, requestIp } from '../lib/store';
-import { formatCop, maxQuantity, orderTokenPattern, orderTotal, sellerWhatsApp } from '../lib/product';
+import { formatCop, maxQuantity, orderTokenPattern, orderTotal, paymentMethods, sellerWhatsApp } from '../lib/product';
 
-const orderFields = 'id,customer_name,phone,quantity,amount_cop';
+const orderFields = 'id,customer_name,phone,quantity,amount_cop,delivery_address,delivery_neighborhood,payment_method';
 const errorMessage = (error) => ({ error });
 
 export async function createOrder(_state, form) {
@@ -15,6 +15,9 @@ export async function createOrder(_state, form) {
   const rawQuantity = String(form.get('quantity') ?? '');
   const quantity = Number(rawQuantity);
   const request_id = String(form.get('request_id') ?? '');
+  const delivery_address = String(form.get('address') ?? '').trim().replace(/\s+/g, ' ').normalize('NFC');
+  const delivery_neighborhood = String(form.get('neighborhood') ?? '').trim().replace(/\s+/g, ' ').normalize('NFC');
+  const payment_method = String(form.get('payment') ?? '');
 
   if (!/^[\p{L}\p{M}]+(?:[ '’\-][\p{L}\p{M}]+)*$/u.test(customer_name) ||
       (customer_name.match(/\p{L}/gu)?.length ?? 0) < 2 || customer_name.length > 70) {
@@ -25,6 +28,11 @@ export async function createOrder(_state, form) {
     return errorMessage(`Elige entre 1 y ${maxQuantity} macetas.`);
   }
   if (!orderTokenPattern.test(request_id)) return errorMessage('Recarga la página e inténtalo de nuevo.');
+  if (delivery_address.length < 5 || delivery_address.length > 150 ||
+      delivery_neighborhood.length < 2 || delivery_neighborhood.length > 80) {
+    return errorMessage('Escribe una dirección completa y el barrio de entrega en Montería.');
+  }
+  if (!Object.hasOwn(paymentMethods, payment_method)) return errorMessage('Elige cómo quieres pagar.');
 
   try {
     if (!await allowRequest('orders-ip', await requestIp()) || !await allowRequest('orders-phone', phone)) {
@@ -37,16 +45,17 @@ export async function createOrder(_state, form) {
       [row] = await database('romero_orders', { on_conflict: 'request_id', select: orderFields }, {
         method: 'POST',
         prefer: 'resolution=ignore-duplicates,return=representation',
-        body: { request_id, customer_name, phone, quantity, amount_cop: orderTotal(quantity) },
+        body: { request_id, customer_name, phone, quantity, amount_cop: orderTotal(quantity), delivery_address, delivery_neighborhood, payment_method },
       });
       if (!row) [row] = await database('romero_orders', lookup);
     }
-    if (row?.customer_name !== customer_name || row?.phone !== phone || row?.quantity !== quantity) {
+    if (row?.customer_name !== customer_name || row.phone !== phone || row.quantity !== quantity ||
+        row.delivery_address !== delivery_address || row.delivery_neighborhood !== delivery_neighborhood || row.payment_method !== payment_method) {
       return { error: 'Este intento ya tiene otros datos. Puedes empezar otro pedido.', reset: true };
     }
 
     const message = `¡Hola! Soy ${row.customer_name}. Ya hice el pedido ${row.id} de ${row.quantity} ${row.quantity === 1 ? 'maceta de romero' : 'macetas de romero'} por ${formatCop(row.amount_cop)} con domicilio en Montería. ¿Me confirman la hora de entrega?`;
-    return { id: row.id, quantity: row.quantity, amount: row.amount_cop, whatsapp: `https://wa.me/${sellerWhatsApp()}?text=${encodeURIComponent(message)}` };
+    return { id: row.id, quantity: row.quantity, amount: row.amount_cop, payment: row.payment_method, whatsapp: `https://wa.me/${sellerWhatsApp()}?text=${encodeURIComponent(message)}` };
   } catch (error) {
     console.error('No se pudo registrar el pedido', error.message);
     return errorMessage('No pudimos verificar el pedido. Vuelve a intentarlo con los mismos datos.');

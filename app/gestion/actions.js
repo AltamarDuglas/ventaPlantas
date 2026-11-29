@@ -16,7 +16,7 @@ const conversions = (query, options) => database('romero_conversions', query, op
 
 async function findOrder(token) {
   if (!orderTokenPattern.test(token)) return null;
-  const [order] = await database('romero_orders', { id: `eq.${token}`, select: 'id,customer_name,phone,quantity,amount_cop,created_at' });
+  const [order] = await database('romero_orders', { id: `eq.${token}`, select: 'id,customer_name,phone,quantity,amount_cop,created_at,delivery_address,delivery_neighborhood,payment_method' });
   return order;
 }
 

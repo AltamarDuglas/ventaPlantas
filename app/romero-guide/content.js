@@ -17,7 +17,6 @@ export const chapters = [
       ['Deja que se adapte', 'Si la maceta drena y la planta se ve bien, puedes dejarla allí mientras se adapta. Elige un rincón ventilado con sol suave de la mañana y aumenta la exposición durante varios días, sobre todo si venía de sombra.'],
     ],
     takeaway: 'Durante la primera semana, revisa la tierra a diario para descubrir cuánto tarda en secarse en tu casa.',
-    narration: 'Cuando llegue tu romero, quita el envoltorio y busca agujeros debajo de la maceta. Mete el dedo unos dos a tres centímetros en la tierra. Si todavía está húmeda, espera. Si está seca, riega y deja escurrir. Elige un rincón ventilado con sol suave de la mañana y aumenta la exposición poco a poco. Durante la primera semana, revisa la tierra cada día.',
     sources: ['rhs', 'illinois'],
   },
   {
@@ -30,7 +29,6 @@ export const chapters = [
       ['Si solo tienes una ventana', 'Elige la ventana donde de verdad lleguen rayos a las hojas. Si los tallos se estiran hacia el vidrio y las nuevas hojas salen muy separadas, prueba un lugar con más sol y haz el cambio gradualmente.'],
     ],
     takeaway: 'En Montería hay calor todo el año y las lluvias cambian según el mes. Revisa el lugar después de varios aguaceros o varios días de calor fuerte.',
-    narration: 'El romero disfruta unas seis horas de sol directo una vez adaptado. Comprueba que los rayos lleguen a sus hojas. Si venía de sombra, empieza con el sol suave de la mañana y aumenta el tiempo poco a poco. En Montería, déjalo en un sitio ventilado. Si hay aguaceros seguidos, pon la maceta bajo un alero luminoso hasta que pase la lluvia.',
     sources: ['rhs', 'carolina', 'ideam'],
   },
   {
@@ -43,7 +41,6 @@ export const chapters = [
       ['Ajusta después de calor o lluvia', 'En días muy calurosos, revisa a diario, especialmente si la maceta es pequeña. Después de un aguacero, verifica cuánto se mojó antes de regar. La revisión puede ser diaria aunque no corresponda regar ese día.'],
     ],
     takeaway: 'Si ves hojas caídas, toca primero la tierra. Una planta puede verse marchita tanto por falta de agua como por raíces demasiado mojadas.',
-    narration: 'Antes de regar, mete el dedo unos dos a tres centímetros en la tierra. Si se siente húmeda, espera. Si se siente seca, vierte agua despacio sobre la tierra hasta que salga por los agujeros de abajo. Deja escurrir y vacía el plato. En días muy calurosos, revisa cada mañana. Si ves hojas caídas, toca la tierra antes de decidir.',
     sources: ['rhs', 'illinois', 'wisconsin'],
   },
   {
@@ -56,7 +53,6 @@ export const chapters = [
       ['Abona poco', 'Un romero recién comprado en un sustrato en buen estado puede esperar. Para una planta establecida que lleva mucho tiempo en la misma tierra, usa un abono apto para hierbas comestibles siguiendo la etiqueta. Primero corrige problemas de luz o riego.'],
     ],
     takeaway: 'Si riegas y el agua se queda estancada, revisa los agujeros y la mezcla antes del siguiente riego.',
-    narration: 'Tu romero necesita una maceta con agujeros y tierra suelta. Si tienes una matera de adorno sin agujeros, deja dentro la maceta que sí drena y sácala para regar. Si trasplantas, elige una maceta un poco mayor y pon la planta a la misma altura. Riega para asentar la mezcla y deja que escurra bien.',
     sources: ['rhs', 'wisconsin'],
   },
   {
@@ -68,7 +64,6 @@ export const chapters = [
       ['Recorta las puntas para darle forma', 'Haz recortes ligeros sobre ramas con hojas. Evita cortar hasta la madera vieja y pelada, porque puede no rebrotar. Una base algo leñosa es normal si las puntas siguen verdes.'],
     ],
     takeaway: 'Si la planta está recién trasplantada, muy marchita o perdiendo hojas, pospón la cosecha hasta que vuelva a crecer.',
-    narration: 'Cuando tu romero tenga brotes sanos, elige una punta verde y córtala con tijeras limpias por encima de un par de hojas. Deja el resto de la rama con follaje. Toma pocas ramitas y espera a que la planta reponga su crecimiento. Evita cortar la madera vieja y pelada.',
     sources: ['rhs', 'wisconsin'],
   },
   {
@@ -81,7 +76,6 @@ export const chapters = [
       ['Telitas finas, bultos algodonosos o bichos pegados', 'Mira bajo las hojas y en las uniones de las ramas. Separa la planta mientras identificas la plaga. Toma una foto de cerca. Si usas un producto, verifica que esté indicado para hierbas comestibles y respeta lo que dice la etiqueta antes de cosechar.'],
     ],
     takeaway: 'Si pides ayuda, envía una foto de la planta completa, otra de las hojas afectadas y otra de la base de la maceta. Cuenta cuándo regaste por última vez.',
-    narration: 'Si tu romero se ve caído, toca la tierra. Con tierra todavía húmeda, espera y revisa el drenaje. Si está seca y la maceta pesa poco, riega despacio y deja escurrir. Si aparecen telitas, bichos o parches de polvo blanco, separa la planta y toma fotos de las hojas por ambos lados para identificar el problema.',
     sources: ['wisconsin', 'delaware', 'carolina', 'rhs'],
   },
 ];

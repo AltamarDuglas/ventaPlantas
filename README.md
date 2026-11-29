@@ -16,13 +16,13 @@ Para sumar otra landing, crea `app/nombre/page.js`. Se abrirá en `/nombre` y co
 
 ## Manual de cuidados
 
-La sección `#cuidados` tiene seis capítulos narrados, transcripciones, un diagnóstico orientativo y una lista de primera semana guardada en el navegador. Los audios en `public/romero-audio` son resúmenes con voz sintética en español. El texto y las transcripciones viven en `app/romero-guide/content.js`. Si editas una narración, actualiza su MP3 correspondiente.
+La sección `#cuidados` reúne seis capítulos, una consulta de riego según el estado de la tierra y una lista para la primera semana guardada en el navegador. Los textos y las fuentes viven en `app/romero-guide/content.js`.
 
 ## Pedidos y acceso de vendedores
 
 Las migraciones en `supabase/migrations` crean las tablas privadas de pedidos, conversiones y límites de solicitudes. Usa las variables de `.env.example`. Copia `SUPABASE_URL`, `SUPABASE_SECRET_KEY` (del tipo `sb_secret_…`) y `SUPABASE_PUBLISHABLE_KEY` desde el proyecto. En **Authentication → Users** de Supabase, crea cada cuenta de vendedor con su propio correo y contraseña. Copia sus UUID en `ROMERO_SELLER_IDS`, separados por comas. Guarda las variables en `.env.local` o en Vercel y vuelve a desplegar tras cambiarlas.
 
-El comprador indica nombre, celular colombiano de diez dígitos y cantidad. El sitio calcula el precio y guarda el pedido en Supabase. El navegador conserva el código del último pedido, la cantidad y el total. El comprador puede compartir el código por WhatsApp y acordar la entrega. Los límites de pedidos usan hashes de IP y teléfono. Los intentos de acceso de vendedores tienen límites por IP y correo. En Vercel se lee la IP de la cabecera que genera la plataforma y durante el desarrollo local los intentos comparten un límite.
+El comprador revisa la cantidad y el costo del domicilio antes de continuar como invitado. Indica nombre, celular colombiano de diez dígitos, barrio y dirección en Montería, y elige transferencia o efectivo contra entrega. El sitio calcula el total y guarda el pedido en Supabase. El navegador conserva el código, la cantidad, el total y la forma de pago del último pedido. El comprador puede compartir el código por WhatsApp y consultar la confirmación. La dirección está disponible en el panel de vendedores. Los límites de pedidos usan hashes de IP y teléfono. Los intentos de acceso de vendedores tienen límites por IP y correo. En Vercel se lee la IP de la cabecera que genera la plataforma y durante el desarrollo local los intentos comparten un límite.
 
 ## Ventas y leads calificados
 

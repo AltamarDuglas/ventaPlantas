@@ -39,9 +39,6 @@ export default function Home() {
 
         <section className="care" id="cuidados" aria-labelledby="care-title">
           <div className="wrap">
-            <p className="eyebrow">Manual interactivo · Montería</p>
-            <h2 id="care-title">Cuida tu primer romero</h2>
-            <p className="section-copy">Aprende qué hacer desde el día que llega. Lee o escucha los pasos y usa la revisión rápida cuando tengas dudas sobre tu planta.</p>
             <RomeroGuide />
           </div>
         </section>

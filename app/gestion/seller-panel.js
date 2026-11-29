@@ -1,7 +1,7 @@
 'use client';
 
 import { startTransition, useActionState } from 'react';
-import { formatCop } from '../lib/product';
+import { formatCop, paymentMethods } from '../lib/product';
 import { lookupOrder } from './actions';
 import { login } from './auth-actions';
 import ConversionForm from './conversion-form';
@@ -44,11 +44,13 @@ export function SellerOrders({ recent }) {
             <h2 id="seller-order-title">Pedido de {order.customer_name}</h2>
             <p><code>{order.id}</code></p>
             <p>{order.quantity} {order.quantity === 1 ? 'maceta' : 'macetas'} · {formatCop(order.amount_cop)} · {state.paid ? 'Pago registrado' : 'Pendiente de pago'}</p>
+            {order.delivery_address && <p>Entrega en {order.delivery_address}, {order.delivery_neighborhood}, Montería</p>}
+            {order.payment_method && <p>El cliente eligió {paymentMethods[order.payment_method]?.label.toLowerCase()}.</p>}
             <p>WhatsApp del comprador <a href={`https://wa.me/57${order.phone}`}>{order.phone}</a></p>
           </div>
           <div className="conversion-grid">
             <ConversionForm event="Lead" orderId={order.id} />
-            <ConversionForm event="Purchase" orderId={order.id} paid={state.paid} />
+            <ConversionForm event="Purchase" orderId={order.id} paid={state.paid} preferredMethod={order.payment_method} />
           </div>
         </section>
       )}
